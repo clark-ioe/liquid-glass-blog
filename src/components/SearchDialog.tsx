@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 
 import { Search, X, Clock, Tag, Calendar } from 'lucide-react';
 
+import { useLanguage } from '@/contexts/LanguageContext';
 import { siteConfig } from '@/lib/config';
 import { debounce } from '@/lib/utils';
 import type { PostMeta } from '@/types/post';
@@ -17,6 +18,7 @@ export default function SearchDialog({ posts }: { posts: PostMeta[] }) {
   const [query, setQuery] = useState('');
   const [hasSearched, setHasSearched] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { t, locale } = useLanguage();
 
   // keyboard shortcuts
   useEffect(() => {
@@ -120,9 +122,9 @@ export default function SearchDialog({ posts }: { posts: PostMeta[] }) {
                 ref={inputRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search articles, tags, or categories..."
+                placeholder={t.search.placeholder}
                 className="flex-1 bg-transparent py-3 text-base text-gray-900 outline-none placeholder:text-gray-400 dark:text-gray-100 dark:placeholder:text-gray-500"
-                aria-label="Search articles"
+                aria-label={t.search.placeholder}
               />
               <button
                 onClick={() => setOpen(false)}
@@ -140,7 +142,7 @@ export default function SearchDialog({ posts }: { posts: PostMeta[] }) {
                   {results.map((post, index) => (
                     <a
                       key={post.slug}
-                      href={`/posts/${post.slug}`}
+                      href={`/${locale}/posts/${post.slug}`}
                       onClick={() => setOpen(false)}
                       className="group block rounded-xl border border-transparent p-4 transition-all duration-300 hover:border-primary-200 hover:bg-gradient-to-r hover:from-primary-50/50 hover:to-accent-50/50 hover:shadow-md dark:hover:border-primary-700 dark:hover:from-primary-900/20 dark:hover:to-accent-900/20"
                       style={{ animationDelay: `${index * 50}ms` }}
@@ -175,7 +177,7 @@ export default function SearchDialog({ posts }: { posts: PostMeta[] }) {
 
                         {/* Enhanced read more indicator */}
                         <span className="text-sm font-semibold text-primary-600 opacity-0 transition-all duration-300 group-hover:opacity-100 dark:text-primary-400">
-                          Read →
+                          {t.post.readMore} →
                         </span>
                       </div>
                     </a>
@@ -187,11 +189,9 @@ export default function SearchDialog({ posts }: { posts: PostMeta[] }) {
                     <Search size={24} className="text-gray-400" />
                   </div>
                   <h3 className="mb-2 text-lg font-semibold text-gray-900 dark:text-gray-100">
-                    No articles found
+                    {t.search.noResults}
                   </h3>
-                  <p className="text-gray-500 dark:text-gray-400">
-                    Try different keywords or check our categories
-                  </p>
+                  <p className="text-gray-500 dark:text-gray-400">{t.search.searchBy}</p>
                 </div>
               ) : (
                 <div className="py-12 text-center">
@@ -199,10 +199,10 @@ export default function SearchDialog({ posts }: { posts: PostMeta[] }) {
                     <Search size={24} className="text-primary-600 dark:text-primary-400" />
                   </div>
                   <h3 className="mb-2 text-lg font-semibold text-gray-900 dark:text-gray-100">
-                    Start typing to search
+                    {t.search.searchBy}
                   </h3>
                   <p className="text-gray-500 dark:text-gray-400">
-                    Search through {posts.length} articles by title, content, or tags
+                    {posts.length} {t.categories.postsInCategory}
                   </p>
                   <div className="mt-4 flex items-center justify-center space-x-2 text-xs text-gray-400">
                     <span className="rounded bg-gray-100 px-2 py-1 dark:bg-gray-800">

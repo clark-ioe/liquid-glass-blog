@@ -14,6 +14,7 @@ export interface Post {
   author?: string;
   lastModified?: string;
   status?: 'draft' | 'published' | 'archived';
+  language?: string; // Language code (e.g., 'en', 'zh', 'ja')
 }
 
 // Post meta (without content)
@@ -30,6 +31,7 @@ export interface PostMeta {
   author?: string;
   lastModified?: string;
   status?: 'draft' | 'published' | 'archived';
+  language?: string; // Language code (e.g., 'en', 'zh', 'ja')
 }
 
 // Category type - Now based on site config definitions

@@ -1,11 +1,7 @@
 import { Inter } from 'next/font/google';
 
 import './globals.css';
-import Footer from '@/components/Footer';
-import Header from '@/components/Header';
-import ScrollProgress from '@/components/ScrollProgress';
 import { siteConfig } from '@/lib/config';
-import { getPostsMeta } from '@/lib/posts';
 
 import type { Metadata } from 'next';
 
@@ -45,17 +41,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const posts = getPostsMeta();
   return (
-    <html lang={siteConfig.site.language}>
-      <body className={inter.className}>
-        <div className="flex min-h-screen flex-col">
-          <ScrollProgress />
-          <Header posts={posts} />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </div>
-      </body>
+    <html lang="en" suppressHydrationWarning>
+      <body className={inter.className}>{children}</body>
     </html>
   );
 }

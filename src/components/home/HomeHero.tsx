@@ -3,13 +3,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { siteConfig } from '@/lib/config';
+import type { Locale } from '@/lib/i18n/config';
 import type { PostMeta } from '@/types/post';
 
 interface HomeHeroProps {
   posts: PostMeta[];
+  locale: Locale;
 }
 
-export default function HomeHero({ posts }: HomeHeroProps) {
+export default function HomeHero({ posts, locale }: HomeHeroProps) {
   if (!posts || posts.length === 0) return null;
 
   const featured = posts.filter((p) => p.featured);
@@ -21,7 +23,7 @@ export default function HomeHero({ posts }: HomeHeroProps) {
       <div className="grid gap-8 lg:grid-cols-3">
         {/* Left hero - Static display with frosted background */}
         <Link
-          href={`/posts/${hero.slug}`}
+          href={`/${locale}/posts/${hero.slug}`}
           className="relative flex min-h-[320px] flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-accent-700 p-8 text-white shadow-2xl lg:col-span-2"
         >
           {/* Cover image (if provided) */}
@@ -70,7 +72,7 @@ export default function HomeHero({ posts }: HomeHeroProps) {
             return (
               <Link
                 key={p.slug}
-                href={`/posts/${p.slug}`}
+                href={`/${locale}/posts/${p.slug}`}
                 className="group rounded-2xl bg-gradient-to-br from-white to-primary-50 p-6 text-primary-900 ring-1 ring-primary-100 transition-all duration-300 hover:scale-[1.02] hover:bg-gradient-to-br hover:from-primary-50 hover:to-primary-100 hover:shadow-lg hover:ring-2 hover:ring-primary-200 dark:from-primary-900/30 dark:to-primary-800/20 dark:text-primary-100 dark:ring-primary-800 dark:hover:from-primary-800/40 dark:hover:to-primary-700/30 dark:hover:ring-primary-600"
               >
                 <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary-600/70 dark:text-primary-300/70">

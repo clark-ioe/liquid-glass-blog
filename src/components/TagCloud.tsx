@@ -1,5 +1,8 @@
+'use client';
+
 import Link from 'next/link';
 
+import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/styles';
 import { Tag } from '@/types/post';
 
@@ -18,6 +21,7 @@ export default function TagCloud({
   variant = 'default',
   className = '',
 }: TagCloudProps) {
+  const { locale } = useLanguage();
   const displayedTags = tags.slice(0, maxTags);
 
   const getTagSize = (postCount: number, maxCount: number) => {
@@ -45,7 +49,7 @@ export default function TagCloud({
         {displayedTags.map((tag) => (
           <Link
             key={tag.slug}
-            href={`/tags/${tag.slug}`}
+            href={`/${locale}/tags/${tag.slug}`}
             className={cn(
               'inline-block rounded-full px-3 py-1 transition-all duration-200 hover:scale-105 hover:shadow-md',
               getTagColor(tag.postCount, maxCount),
@@ -66,7 +70,7 @@ export default function TagCloud({
         {displayedTags.map((tag) => (
           <Link
             key={tag.slug}
-            href={`/tags/${tag.slug}`}
+            href={`/${locale}/tags/${tag.slug}`}
             className={cn(
               'inline-block rounded-md bg-gray-100 px-2 py-1 text-xs text-gray-600 transition-colors duration-200 hover:bg-gray-200',
               'dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600',
@@ -85,7 +89,7 @@ export default function TagCloud({
       {displayedTags.map((tag) => (
         <Link
           key={tag.slug}
-          href={`/tags/${tag.slug}`}
+          href={`/${locale}/tags/${tag.slug}`}
           className={cn(
             'group block rounded-lg border border-gray-200 bg-white p-4 transition-all duration-200 hover:border-primary-300 hover:shadow-md',
             'dark:border-gray-700 dark:bg-gray-800 dark:hover:border-primary-600',

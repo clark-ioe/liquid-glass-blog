@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 
 import CategoryCard from '@/components/CategoryCard';
+import { type Locale } from '@/lib/i18n/config';
 import { getCategories } from '@/lib/posts';
 import { cn, responsive, spacing } from '@/lib/styles';
 
@@ -10,8 +11,13 @@ export const metadata: Metadata = {
   keywords: 'categories,topics,article categories,technology categories,tutorial categories',
 };
 
-export default async function CategoriesPage() {
-  const categories = await getCategories();
+interface CategoriesPageProps {
+  params: { locale?: Locale };
+}
+
+export default async function CategoriesPage({ params }: CategoriesPageProps) {
+  const locale = params?.locale || 'en';
+  const categories = await getCategories(locale);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-primary-50 dark:from-gray-900 dark:via-gray-800 dark:to-primary-900">

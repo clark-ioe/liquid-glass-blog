@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 
 import TagCloud from '@/components/TagCloud';
+import { type Locale } from '@/lib/i18n/config';
 import { getTags } from '@/lib/posts';
 import { cn, responsive, spacing } from '@/lib/styles';
 
@@ -10,8 +11,13 @@ export const metadata: Metadata = {
   keywords: 'tags,topic tags,article tags,technology tags',
 };
 
-export default async function TagsPage() {
-  const tags = await getTags();
+interface TagsPageProps {
+  params: { locale?: Locale };
+}
+
+export default async function TagsPage({ params }: TagsPageProps) {
+  const locale = params?.locale || 'en';
+  const tags = await getTags(locale);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-primary-50 dark:from-gray-900 dark:via-gray-800 dark:to-primary-900">

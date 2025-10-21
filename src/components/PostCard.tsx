@@ -1,6 +1,9 @@
+'use client';
+
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
 
+import { useLanguage } from '@/contexts/LanguageContext';
 import { siteConfig } from '@/lib/config';
 import type { PostMeta } from '@/types/post';
 
@@ -116,10 +119,11 @@ const PostMetaInfo: React.FC<PostMetaInfoProps> = ({ date, readTime, className =
 export default function PostCard({ post, variant = 'default' }: PostCardProps) {
   const styles = VARIANT_STYLES[variant];
   const readTime = getReadTime(post.excerpt);
+  const { locale } = useLanguage();
 
   return (
     <article className={styles.container}>
-      <Link href={`/posts/${post.slug}`} className="block">
+      <Link href={`/${locale}/posts/${post.slug}`} className="block">
         {/* Content */}
         <div className={styles.content}>
           {/* Category Badge */}

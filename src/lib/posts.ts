@@ -16,6 +16,11 @@ const postsDirectory = path.join(process.cwd(), 'content/posts');
 const postsCache = new Map<string, { data: unknown; timestamp: number }>();
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
+// Get the language-specific posts directory
+function getLanguagePostsDirectory(language: string): string {
+  return path.join(postsDirectory, language);
+}
+
 // Type guard: full post
 function validatePost(post: unknown): post is Post {
   if (post == null || typeof post !== 'object') return false;
@@ -93,30 +98,36 @@ function processPostMetadata(matterResult: matter.GrayMatterFile<string>, slug: 
     author: matterResult.data.author,
     lastModified: matterResult.data.lastModified || matterResult.data.date,
     status: (matterResult.data.status as 'draft' | 'published' | 'archived') || 'published',
+    language: 'en', // Will be set based on directory
   };
 }
 
-export function getPostsMeta(): PostMeta[] {
-  const cacheKey = 'posts-meta';
+export function getPostsMeta(language: string = 'en'): PostMeta[] {
+  const cacheKey = `posts-meta-${language}`;
   const cached = getCachedData<PostMeta[]>(cacheKey);
   if (cached) return cached;
 
   try {
-    if (!fs.existsSync(postsDirectory)) {
+    const languageDir = getLanguagePostsDirectory(language);
+
+    // If language directory doesn't exist, return empty array
+    if (!fs.existsSync(languageDir)) {
       return [];
     }
 
-    const fileNames = fs.readdirSync(postsDirectory);
+    const fileNames = fs.readdirSync(languageDir);
     const allPostsData = fileNames
       .filter((fileName) => fileName.endsWith('.md'))
       .map((fileName) => {
         try {
           const slug = fileName.replace(/\.md$/, '');
-          const fullPath = path.join(process.cwd(), 'content/posts', fileName);
+          const fullPath = path.join(languageDir, fileName);
           const fileContents = fs.readFileSync(fullPath, 'utf8');
           const matterResult = matter(fileContents);
 
           const post = processPostMetadata(matterResult, slug);
+          // Set language based on directory
+          post.language = language;
           return validatePostMeta(post) ? post : null;
         } catch (error) {
           console.error(`Error processing post ${fileName}:`, error);
@@ -137,13 +148,15 @@ export function getPostsMeta(): PostMeta[] {
   }
 }
 
-export function getPostBySlug(slug: string): Post | null {
-  const cacheKey = `post-${slug}`;
+export function getPostBySlug(slug: string, language: string = 'en'): Post | null {
+  const cacheKey = `post-${language}-${slug}`;
   const cached = getCachedData<Post>(cacheKey);
   if (cached) return cached;
 
   try {
-    const fullPath = path.join(process.cwd(), 'content/posts', `${slug}.md`);
+    const languageDir = getLanguagePostsDirectory(language);
+    const fullPath = path.join(languageDir, `${slug}.md`);
+
     if (!fs.existsSync(fullPath)) {
       return null;
     }
@@ -152,6 +165,9 @@ export function getPostBySlug(slug: string): Post | null {
     const matterResult = matter(fileContents);
 
     const postMeta = processPostMetadata(matterResult, slug);
+    // Set language based on directory
+    postMeta.language = language;
+
     const post: Post = {
       ...postMeta,
       content: matterResult.content,
@@ -168,12 +184,12 @@ export function getPostBySlug(slug: string): Post | null {
   }
 }
 
-export function getCategories(): Category[] {
-  const cacheKey = 'categories';
+export function getCategories(language: string = 'en'): Category[] {
+  const cacheKey = `categories-${language}`;
   const cached = getCachedData<Category[]>(cacheKey);
   if (cached) return cached;
 
-  const posts = getPostsMeta();
+  const posts = getPostsMeta(language);
   const categoryMap = new Map<string, number>();
 
   posts.forEach((post) => {
@@ -206,12 +222,12 @@ export function getCategories(): Category[] {
   return categories;
 }
 
-export function getTags(): Tag[] {
-  const cacheKey = 'tags';
+export function getTags(language: string = 'en'): Tag[] {
+  const cacheKey = `tags-${language}`;
   const cached = getCachedData<Tag[]>(cacheKey);
   if (cached) return cached;
 
-  const posts = getPostsMeta();
+  const posts = getPostsMeta(language);
   const tagMap = new Map<string, number>();
   const tagCategoryMap = new Map<string, Set<string>>();
 
@@ -241,48 +257,16 @@ export function getTags(): Tag[] {
   return tags;
 }
 
-export function getPostsByCategory(category: string): PostMeta[] {
+export function getPostsByCategory(category: string, language: string = 'en'): PostMeta[] {
   if (!categoryUtils.isValidCategory(category)) {
     return [];
   }
 
-  const posts = getPostsMeta();
+  const posts = getPostsMeta(language);
   return posts.filter((post) => post.category === category);
 }
 
-export function getPostsByTag(tag: string): PostMeta[] {
-  const posts = getPostsMeta();
+export function getPostsByTag(tag: string, language: string = 'en'): PostMeta[] {
+  const posts = getPostsMeta(language);
   return posts.filter((post) => post.tags?.includes(tag));
-}
-
-export function searchPosts(query: string, limit: number = 10): PostMeta[] {
-  if (!query.trim()) return [];
-
-  const posts = getPostsMeta();
-  const searchLower = query.toLowerCase();
-
-  const searchResults = posts
-    .map((post) => {
-      let score = 0;
-
-      if (post.title.toLowerCase().includes(searchLower)) score += 10;
-
-      if (post.excerpt.toLowerCase().includes(searchLower)) score += 5;
-
-      if (post.tags?.some((tag) => tag.toLowerCase().includes(searchLower))) {
-        score += 3;
-      }
-
-      if (post.category?.toLowerCase().includes(searchLower)) {
-        score += 2;
-      }
-
-      return { post, score };
-    })
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((item) => item.post);
-
-  return searchResults;
 }

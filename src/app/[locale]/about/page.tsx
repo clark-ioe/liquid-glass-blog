@@ -11,7 +11,15 @@ import {
   Rocket,
 } from 'lucide-react';
 
-export default function AboutPage() {
+import { type Locale } from '@/lib/i18n/config';
+
+interface AboutPageProps {
+  params: { locale?: Locale };
+}
+
+export default function AboutPage({ params }: AboutPageProps) {
+  // We can use locale for future translations if needed
+  const locale = params?.locale || 'en';
   const techStack = [
     { name: 'Frontend', items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS'] },
     { name: 'Backend', items: ['Node.js', 'Express', 'PostgreSQL', 'Redis'] },

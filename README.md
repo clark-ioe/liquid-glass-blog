@@ -22,11 +22,14 @@ A minimal and elegant blog template for Next.js 14 + TypeScript + Tailwind CSS.
 
 ## Features
 
-- Clean and responsive UI with dark mode
-- Markdown posts with syntax highlighting and copy-to-clipboard
-- Centralized config in `src/lib/site-config.ts`
-- Categories/Tags pages, client-side pagination
-- SEO-ready with Open Graph and Twitter meta
+- ✨ Clean and responsive UI with dark mode
+- 🌍 **Full multilingual support (i18n)** - Create content in multiple languages
+- 📝 Markdown posts with syntax highlighting and copy-to-clipboard
+- 🎨 Centralized config in `src/lib/site-config.ts`
+- 🏷️ Categories/Tags pages, client-side pagination
+- 🔍 Built-in search functionality
+- 🚀 SEO-ready with Open Graph and Twitter meta
+- 💾 Persistent language preference (localStorage + cookies)
 
 ## Quick Start
 
@@ -39,9 +42,34 @@ Open http://localhost:3000
 
 ## Customize
 
+### Site Settings
+
 - Edit site settings in `src/lib/site-config.ts`
-- Add posts under `content/posts/*.md`
 - Update colors and theme in `tailwind.config.js`
+
+### Content
+
+- Add posts under `content/posts/*.md`
+- See [Content Structure Guide](CONTENT_STRUCTURE.md)
+
+### Multilingual Content
+
+- Create articles in multiple languages
+- Add `language: 'code'` to article frontmatter
+- Supported languages: `en`, `zh`, `ja`, `es`, `fr`, `de`
+- See [Multilingual Content Guide](MULTILINGUAL_CONTENT_GUIDE.md) for details
+
+### Environment Variables
+
+Create a `.env.local` file (see `.env.example`):
+
+```bash
+# Set default language (optional, defaults to 'en')
+NEXT_PUBLIC_DEFAULT_LOCALE=en
+
+# Site URL for SEO
+NEXT_PUBLIC_SITE_URL=https://your-blog-url.com
+```
 
 ## Build & Deploy
 

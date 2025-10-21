@@ -1,11 +1,15 @@
+'use client';
+
 import Link from 'next/link';
 
+import { useLanguage } from '@/contexts/LanguageContext';
 import { siteConfig } from '@/lib/config';
 import type { CategoryName } from '@/lib/site-config';
 import { cn, responsive } from '@/lib/styles';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { t, locale } = useLanguage();
 
   return (
     <footer className="border-t border-gray-200 bg-gradient-to-br from-gray-50 to-white dark:border-gray-700 dark:from-gray-900 dark:to-gray-800">
@@ -15,7 +19,7 @@ export default function Footer() {
             {/* Brand Section */}
             <div className="md:col-span-2">
               <Link
-                href="/"
+                href={`/${locale}`}
                 className="group flex items-center space-x-3 text-2xl font-bold text-primary-600 transition-all duration-300 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
               >
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary-600 to-accent-600 text-white shadow-lg transition-transform duration-300 group-hover:scale-110">
@@ -71,26 +75,48 @@ export default function Footer() {
             {/* Quick Links */}
             <div>
               <h3 className="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">
-                Quick Links
+                {t.footer.quickLinks}
               </h3>
               <ul className="space-y-3">
-                {siteConfig.navigation.footer.quickLinks.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-gray-600 transition-colors duration-200 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400"
-                    >
-                      {link.name}
-                    </Link>
-                  </li>
-                ))}
+                <li>
+                  <Link
+                    href={`/${locale}`}
+                    className="text-gray-600 transition-colors duration-200 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400"
+                  >
+                    {t.nav.home}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/categories`}
+                    className="text-gray-600 transition-colors duration-200 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400"
+                  >
+                    {t.nav.categories}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/tags`}
+                    className="text-gray-600 transition-colors duration-200 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400"
+                  >
+                    {t.nav.tags}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/about`}
+                    className="text-gray-600 transition-colors duration-200 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400"
+                  >
+                    {t.nav.about}
+                  </Link>
+                </li>
               </ul>
             </div>
 
             {/* Categories */}
             <div>
               <h3 className="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">
-                Categories
+                {t.footer.categories}
               </h3>
               <ul className="space-y-3">
                 {(siteConfig.categories.featured as CategoryName[]).map((categoryName) => {
@@ -98,7 +124,7 @@ export default function Footer() {
                   return (
                     <li key={categoryName}>
                       <Link
-                        href={`/categories/${categoryName.toLowerCase().replace(/\s+/g, '-')}`}
+                        href={`/${locale}/categories/${categoryName.toLowerCase().replace(/\s+/g, '-')}`}
                         className="text-gray-600 transition-colors duration-200 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400"
                       >
                         <span className={`mr-2 ${category.iconColor}`}>{category.icon}</span>
@@ -115,19 +141,22 @@ export default function Footer() {
           <div className="mt-12 border-t border-gray-200 pt-8 dark:border-gray-700">
             <div className="flex flex-col items-center justify-between space-y-4 md:flex-row md:space-y-0">
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                © {currentYear} {siteConfig.site.name}. All rights reserved.
+                © {currentYear} {siteConfig.site.name}. {t.footer.rights}
               </p>
               <div className="flex items-center space-x-6 text-sm text-gray-600 dark:text-gray-400">
-                {siteConfig.navigation.footer.legal.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="transition-colors duration-200 hover:text-primary-600 dark:hover:text-primary-400"
-                  >
-                    {link.name}
-                  </Link>
-                ))}
-                <span className="text-gray-400">Built with Next.js & Tailwind CSS</span>
+                <Link
+                  href={`/${locale}/about`}
+                  className="transition-colors duration-200 hover:text-primary-600 dark:hover:text-primary-400"
+                >
+                  {t.footer.privacyPolicy}
+                </Link>
+                <Link
+                  href={`/${locale}/about`}
+                  className="transition-colors duration-200 hover:text-primary-600 dark:hover:text-primary-400"
+                >
+                  {t.footer.termsOfService}
+                </Link>
+                <span className="text-gray-400">{t.footer.poweredBy} Next.js & Tailwind CSS</span>
               </div>
             </div>
           </div>

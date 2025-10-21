@@ -4,25 +4,40 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import MarkdownRenderer from '@/components/MarkdownRenderer';
+import { type Locale } from '@/lib/i18n/config';
 import { getPostBySlug, getPostsMeta } from '@/lib/posts';
 import { cn, responsive, spacing } from '@/lib/styles';
 
 interface PostPageProps {
   params: {
     slug: string;
+    locale?: Locale;
   };
 }
 
 export async function generateStaticParams() {
-  const posts = getPostsMeta();
-  return posts.map((post) => ({
-    slug: post.slug,
-  }));
+  // Generate paths for all locales and posts
+  const locales: Locale[] = ['en', 'zh', 'ja', 'es', 'fr', 'de'];
+
+  const params = [];
+  for (const locale of locales) {
+    const posts = getPostsMeta(locale);
+    for (const post of posts) {
+      params.push({
+        locale,
+        slug: post.slug,
+      });
+    }
+  }
+
+  return params;
 }
 
 export default async function PostPage({ params }: PostPageProps) {
-  const post = getPostBySlug(params.slug);
+  const locale = params?.locale || 'en';
+  const post = getPostBySlug(params.slug, locale);
 
+  // Check if post exists (language is guaranteed by directory structure)
   if (!post) {
     notFound();
   }
@@ -32,7 +47,7 @@ export default async function PostPage({ params }: PostPageProps) {
       <div className="mx-auto max-w-4xl">
         {/* Back Button */}
         <Link
-          href="/"
+          href={`/${locale}`}
           className="mb-8 inline-flex items-center text-primary-600 transition-colors hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
         >
           <ArrowLeft size={16} className="mr-2" />
@@ -71,7 +86,7 @@ export default async function PostPage({ params }: PostPageProps) {
                 {post.tags.map((tag: string) => (
                   <Link
                     key={tag}
-                    href={`/tags/${tag}`}
+                    href={`/${locale}/tags/${tag}`}
                     className="rounded bg-gray-100 px-2 py-1 text-sm text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
                   >
                     #{tag}

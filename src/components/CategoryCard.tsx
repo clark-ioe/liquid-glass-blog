@@ -1,5 +1,8 @@
+'use client';
+
 import Link from 'next/link';
 
+import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/styles';
 import { Category } from '@/types/post';
 
@@ -14,6 +17,7 @@ export default function CategoryCard({
   showPostCount = true,
   variant = 'default',
 }: CategoryCardProps) {
+  const { locale } = useLanguage();
   const baseClasses =
     'group relative h-full overflow-hidden rounded-xl transition-all duration-300';
 
@@ -39,7 +43,7 @@ export default function CategoryCard({
   } as const;
 
   return (
-    <Link href={`/categories/${category.slug}`}>
+    <Link href={`/${locale}/categories/${category.slug}`}>
       <div className={cn(baseClasses, variantClasses[variant])}>
         <div className="p-6">
           {/* Icon and Title */}

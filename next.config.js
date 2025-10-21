@@ -6,6 +6,8 @@ const nextConfig = {
   compress: true,
 
   poweredByHeader: false,
+
+  // Note: App Router doesn't use i18n config - we use middleware instead
 };
 
 module.exports = nextConfig;
